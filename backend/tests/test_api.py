@@ -21,6 +21,24 @@ class MarineRanchTests(unittest.TestCase):
         db_path = str(Path(cls.tempdir.name) / "workbench.sqlite3")
         with patch.dict(os.environ, {"WORKBENCH_DB": db_path}):
             from app.main import app
+            from app.store import store
+            # store 是进程级单例，路径在首次导入时确定；与其他测试类共用进程时
+            # 显式重指到本类独立数据库并重新建表播种，避免读到已被清理的临时目录
+            import json as _json
+            import sqlite3
+            from app.seed import SEED_ROWS
+            store.path = Path(db_path)
+            store.path.parent.mkdir(parents=True, exist_ok=True)
+            with sqlite3.connect(db_path) as db:
+                db.execute(
+                    "CREATE TABLE IF NOT EXISTS modules "
+                    "(name TEXT PRIMARY KEY, records TEXT NOT NULL)"
+                )
+                db.executemany(
+                    "INSERT OR IGNORE INTO modules VALUES (?,?)",
+                    [(name, _json.dumps(rows, ensure_ascii=False))
+                     for name, rows in SEED_ROWS.items()],
+                )
             cls.client = TestClient(app)
 
     @classmethod

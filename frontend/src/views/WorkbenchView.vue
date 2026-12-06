@@ -73,9 +73,9 @@
     <div v-if="showCreate" class="modal-backdrop" data-testid="create-modal">
       <form class="modal" @submit.prevent="submitCreate">
         <h3>登记{{ meta.entity }}</h3>
-        <label v-for="field in meta.fields" :key="field" class="create-field">
-          <span>{{ field }}</span>
-          <input v-model="createValues[field]" :data-testid="`create-${field}`" :required="meta.fields.slice(0, 3).includes(field)" />
+        <label v-for="field in createFields" :key="field" class="create-field">
+          <span>{{ field }}<em v-if="autoFilledFields.includes(field)">（留空由系统生成）</em></span>
+          <input v-model="createValues[field]" :data-testid="`create-${field}`" :required="createRequired.includes(field)" />
         </label>
         <div class="page-actions">
           <button class="btn" type="button" @click="showCreate = false">取消</button>
@@ -115,6 +115,12 @@ const filterFields = meta.fields.slice(0, 3)
 const showCreate = ref(false)
 const creating = ref(false)
 const createValues = ref<Record<string, string>>({})
+
+// 系统/后端维护字段：登记表单不采集，由后端按来源判定或转区流程自动写入
+const BACKEND_MANAGED = new Set(['海域投苗依据号', '原海域编号'])
+const createFields = computed(() => meta.fields.filter((field) => !BACKEND_MANAGED.has(field)))
+const autoFilledFields = meta.fields.filter((field) => BACKEND_MANAGED.has(field))
+const createRequired = meta.fields.slice(0, 3).filter((field) => !BACKEND_MANAGED.has(field))
 const stats = computed(() => [
   { label: meta.metrics[0], value: total.value },
   { label: meta.metrics[1], value: rows.value.filter((row) => row.status === meta.statuses[1]).length },
@@ -145,7 +151,7 @@ async function exportRows() {
 }
 
 function openCreate() {
-  createValues.value = Object.fromEntries(meta.fields.map((field) => [field, '']))
+  createValues.value = Object.fromEntries(createFields.value.map((field) => [field, '']))
   errorMessage.value = ''
   showCreate.value = true
 }

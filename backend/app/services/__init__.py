@@ -6,6 +6,7 @@ from app.services.aquafarm import AquafarmService
 from app.services.water_test import WaterTestService
 from app.services.feed_log import FeedLogService
 from app.services.fry_batch import FryBatchService
+from app.services.fry_transfer import FryTransferService
 from app.services.harvest import HarvestService
 from app.services.equip_maint import EquipMaintService
 from app.services.disease_ctrl import DiseaseCtrlService
@@ -28,6 +29,7 @@ SERVICES: dict[str, BaseModuleService] = {
     "water_test": WaterTestService(),
     "feed_log": FeedLogService(),
     "fry_batch": FryBatchService(),
+    "fry_transfer": FryTransferService(),
     "harvest": HarvestService(),
     "equip_maint": EquipMaintService(),
     "disease_ctrl": DiseaseCtrlService(),

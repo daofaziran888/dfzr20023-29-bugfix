@@ -68,3 +68,37 @@ export async function loadOverview(): Promise<OverviewResult> {
   if (!response.ok) throw new Error('运营概览读取失败')
   return await response.json()
 }
+
+/** 收获工作台来源核验：Q 号能否用于本次确认、转区待办由谁核查。 */
+export async function fetchHarvestSource(zone: string): Promise<Record<string, unknown>> {
+  const response = await request(`/api/cross/harvest/source/${encodeURIComponent(zone)}`)
+  if (!response.ok) throw new Error('投苗来源核验失败')
+  return await response.json()
+}
+
+/** 出塘预测（与确认共用同一份来源判定）。 */
+export async function fetchHarvestPredict(zone: string): Promise<Record<string, unknown>> {
+  const response = await request(`/api/cross/harvest/predict/${encodeURIComponent(zone)}`)
+  if (!response.ok) throw new Error('出塘预测读取失败')
+  return await response.json()
+}
+
+/** 鱼苗转区核验待办，预测结论随查询同步。 */
+export async function fetchTransferTodos(): Promise<Record<string, unknown>> {
+  const response = await request('/api/cross/fry/transfer/todos')
+  if (!response.ok) throw new Error('转区核验待办读取失败')
+  return await response.json()
+}
+
+/** 离线终端上传水面交接回执：点收海域编号 + 实际完成时刻。 */
+export async function uploadTransferReceipt(
+  id: number,
+  pointZone: string,
+  finishedAt: string,
+): Promise<ActionResult> {
+  const response = await request(`/api/cross/fry/transfer/${id}/receipt`, {
+    method: 'POST',
+    body: JSON.stringify({ point_zone: pointZone, finished_at: finishedAt }),
+  })
+  return await response.json()
+}
